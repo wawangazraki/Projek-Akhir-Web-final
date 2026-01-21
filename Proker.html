@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    
+   <nav class="navbar">
+        <div class="nav-brand">
+            <img src="image/LOGO HIMA SI BARU.png" alt="Logo" class="nav-logo-img" width="50px">
+            <span>HIMA SI</span>
+        </div>
+
+        <div class="hamburger">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="Profil.html">Visi & Misi</a></li>
+            <li><a href="Divisi.html">Struktural</a></li>
+            <li><a href="Proker.html">Proker</a></li>
+            <li><a href="Aspirasi.html">Aspirasi</a></li>
+            <li>
+                <a href="Login2.html" aria-label="Login">
+                    <i class="fas fa-sign-in-alt"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+      
+    <section class="proker-section" id="proker">
+    <div class="container">
+        <div class="proker-card">
+            <h2 class="section-title white-text">PROGRAM KERJA</h2>
+            <div id="proker-container">
+                <p style="text-align:center; color:white;">Sedang memuat data...</p>
+            </div>
+
+        </div>
+        </div>
+    </section>
+    
+    <footer class="main-footer">
+        <div class="footer-info">
+            <div class="container">
+                <p class="footer-org">HIMASI FKOM UNIKU</p>
+                <p>Himpunan Mahasiswa Sistem Informasi</p>
+                <p>Fakultas Ilmu Komputer</p>
+                <p>Universitas Kuningan</p>
+                <p class="footer-contact">Email: himasi@fkom.uniku.ac.id | Instagram: @himasi_uniku</p>
+            </div>
+        </div>
+
+        <div class="footer-copyright">
+            <div class="container">
+                <p>&copy; 2024 HIMASI - Sistem Informasi, Universitas Kuningan. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const hamburger = document.querySelector(".hamburger");
+        const navMenu = document.querySelector(".nav-links");
+
+        hamburger.addEventListener("click", () => {
+            hamburger.classList.toggle("active");
+            navMenu.classList.toggle("active");
+        });
+
+        document.querySelectorAll(".nav-links li a").forEach(n => n.addEventListener("click", () => {
+            hamburger.classList.remove("active");
+            navMenu.classList.remove("active");
+        }));
+        
+
+    // --- KONFIGURASI ---
+    
+    const API_PROKER = 'https://script.google.com/macros/s/AKfycbz_gQ8AOP-0GNFOYqT2HY4bBYCfqcH5cuAXSYari_K_FPDlkYRPw2xRq-LUc69Vp-LGsw/exec'; 
+
+    document.addEventListener("DOMContentLoaded", function() {
+        fetchProker();
+    });
+
+    function fetchProker() {
+        // Pastikan di HTML ada div dengan id="proker-container"
+        const container = document.getElementById('proker-container');
+        if(!container) return; // Stop jika wadahnya ga ketemu
+        
+        container.innerHTML = '<p style="text-align:center; color:white;">Sedang memuat data...</p>';
+
+        fetch(API_PROKER) 
+            .then(response => response.json())
+            .then(data => {
+                container.innerHTML = ''; // Bersihkan loading
+
+                if (data.length === 0) {
+                    container.innerHTML = '<p style="text-align:center; color:white;">Belum ada proker.</p>';
+                    return;
+                }
+
+                data.forEach((item, index) => {
+                    // Logika Zig-Zag: Ganjil (reverse), Genap (biasa)
+                    const reverseClass = index % 2 !== 0 ? 'reverse-layout' : '';
+                    
+                    // Ambil data (aman dari huruf besar/kecil)
+                    const nama = item.nama || item.Nama || 'Tanpa Judul';
+                    const deskripsi = item.deskripsi || item.Deskripsi || '-';
+                    const gambar = item.gambar || item.Gambar || 'https://via.placeholder.com/400x300';
+
+                    // Masukkan ke HTML
+                    const html = `
+                    <div class="proker-row ${reverseClass}">
+                        <div class="proker-img-wrapper">
+                            <img src="${gambar}" alt="${nama}" class="proker-img">
+                        </div>
+                        <div class="proker-text">
+                            <h3>${nama}</h3>
+                            <p>${deskripsi}</p>
+                        </div>
+                    </div>
+                    `;
+                    
+                    container.innerHTML += html;
+                });
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                container.innerHTML = '<p style="text-align:center; color:white;">Gagal memuat data proker.</p>';
+            });
+    }
+
+    </script>
+</body>
+</html>
